@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090b12">
+    <meta name="description" content="A thoughtful AI assistant for ideas, answers, and getting things done.">
+    <title>Dishanth AI — Your thinking partner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='space.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='orb.js') }}" defer></script>
+</head>
+<body>
+    <canvas class="space-canvas" id="space-canvas" aria-hidden="true"></canvas>
+    <div class="app-shell">
+        <aside class="sidebar" aria-label="Chat controls">
+            <a class="brand" href="/" aria-label="Dishanth AI home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 40 40" fill="none">
+                        <path d="M20 4.5 23.8 16l11.7 4-11.7 3.9L20 35.5l-3.9-11.6L4.5 20l11.6-4L20 4.5Z" fill="currentColor"/>
+                        <path d="m31.5 5 .9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6L28 8.5l2.6-.9.9-2.6Z" fill="currentColor" opacity=".7"/>
+                    </svg>
+                </span>
+                <span class="brand-name">dishanth<span>.ai</span></span>
+            </a>
+
+            <button class="new-chat-button" id="new-chat" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                <span>New conversation</span>
+                <span class="shortcut">⌘ K</span>
+            </button>
+
+            <div class="sidebar-section">
+                <p class="section-label">YOUR SPACE</p>
+                <button class="side-link active" type="button" aria-current="page">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 6v14.5M8 7h7M8 10h7"/></svg>
+                    <span>Chat</span>
+                </button>
+            </div>
+
+            <div class="sidebar-note">
+                <span class="note-sparkle" aria-hidden="true">✳</span>
+                <p><strong>A little idea goes a long way.</strong><br>Ask, explore, and make something brilliant.</p>
+            </div>
+
+            <div class="sidebar-footer">
+                <span class="avatar-small" aria-hidden="true">D</span>
+                <div class="profile-copy"><strong>Your workspace</strong><span>Personal plan</span></div>
+                <span class="footer-dots" aria-hidden="true">···</span>
+            </div>
+        </aside>
+
+        <main class="main-panel">
+            <header class="topbar">
+                <div class="mobile-brand">
+                    <span class="brand-mark mini" aria-hidden="true">✳</span>
+                    <span>dishanth<span>.ai</span></span>
+                </div>
+                <div class="model-picker" aria-label="Selected model">
+                    <span class="model-indicator"></span>
+                    <span>Dishanth AI</span>
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+                </div>
+                <div class="topbar-right">
+                    <button class="knowledge-button" id="open-knowledge" type="button" aria-haspopup="dialog">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z"/><path d="M4 6v15.5M8 7h8M8 10h7"/></svg>
+                        <span>Knowledge</span>
+                        <span class="knowledge-count" id="knowledge-count">0</span>
+                    </button>
+                    <span class="status-pill"><span></span> AI ready</span>
+                    <button class="icon-button" id="clear-chat" type="button" title="Clear conversation" aria-label="Clear conversation">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                    </button>
+                </div>
+            </header>
+
+            <section class="conversation" id="conversation" aria-label="Conversation">
+                <div class="welcome" id="welcome">
+                    <div class="welcome-orbit" aria-hidden="true">
+                        <canvas class="orb-canvas" id="orb-canvas"></canvas>
+                        <span class="orbit orbit-one"></span>
+                        <span class="orbit orbit-two"></span>
+                        <span class="orbit orbit-three"></span>
+                        <span class="orb-core"><span>✳</span></span>
+                        <span class="orbit-dot"></span>
+                    </div>
+                    <p class="eyebrow"><span></span> YOUR AI THINKING PARTNER</p>
+                    <h1>Big ideas start<br>with <span>a hello.</span></h1>
+                    <p class="welcome-copy">Ask about the world, explore a photo, or bring a tricky problem —<br class="desktop-break"> we’ll figure it out together.</p>
+                    <div class="prompt-grid" aria-label="Try asking">
+                        <button class="prompt-card" type="button" data-prompt="Help me brainstorm a fresh idea for a side project">
+                            <span class="prompt-icon lavender">✦</span>
+                            <span><strong>Dream up something</strong><small>Brainstorm a side project</small></span>
+                            <span class="prompt-arrow">↗</span>
+                        </button>
+                        <button class="prompt-card" type="button" data-prompt="Explain a difficult topic in a simple, memorable way">
+                            <span class="prompt-icon mint">⌘</span>
+                            <span><strong>Make it make sense</strong><small>Learn something new</small></span>
+                            <span class="prompt-arrow">↗</span>
+                        </button>
+                        <button class="prompt-card" type="button" data-prompt="Help me write a clear and friendly email">
+                            <span class="prompt-icon peach">✎</span>
+                            <span><strong>Find the right words</strong><small>Write something thoughtful</small></span>
+                            <span class="prompt-arrow">↗</span>
+                        </button>
+                        <button class="prompt-card" type="button" data-prompt="I have a problem I need help breaking down into manageable steps">
+                            <span class="prompt-icon blue">◈</span>
+                            <span><strong>Untangle a problem</strong><small>Work through it step by step</small></span>
+                            <span class="prompt-arrow">↗</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="message-list" id="message-list" aria-live="polite"></div>
+            </section>
+
+            <footer class="composer-area">
+                <form class="composer" id="chat-form">
+                    <label class="sr-only" for="user-input">Message Dishanth AI</label>
+                    <textarea id="user-input" rows="1" maxlength="4000" placeholder="Message Dishanth AI..." autocomplete="off" required></textarea>
+                    <div class="composer-tools">
+                        <div class="retrieval-toggles">
+                            <label class="web-toggle" title="Search public web pages and cite sources">
+                                <input id="web-search-toggle" type="checkbox" checked>
+                                <span class="toggle-track" aria-hidden="true"></span>
+                                <span>Search web</span>
+                            </label>
+                            <label class="web-toggle" title="Search for image previews; photo requests search automatically">
+                                <input id="image-search-toggle" type="checkbox">
+                                <span class="toggle-track" aria-hidden="true"></span>
+                                <span>Images</span>
+                            </label>
+                        </div>
+                        <div class="composer-actions">
+                            <span class="enter-hint">↵ <span>to send</span></span>
+                            <button class="send-button" type="submit" id="send-button" aria-label="Send message">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                <p class="disclaimer">Dishanth AI can make mistakes. For important decisions, double-check the details.</p>
+            </footer>
+        </main>
+    </div>
+
+    <dialog class="knowledge-dialog" id="knowledge-dialog" aria-labelledby="knowledge-title">
+        <div class="dialog-heading">
+            <div>
+                <p class="dialog-eyebrow">YOUR PRIVATE KNOWLEDGE BASE</p>
+                <h2 id="knowledge-title">Bring your sources</h2>
+            </div>
+            <button class="icon-button" id="close-knowledge" type="button" aria-label="Close knowledge sources">×</button>
+        </div>
+        <p class="dialog-copy">Add PDFs or text files. Dishanth AI will search them alongside the web when you ask a question.</p>
+        <label class="upload-button" for="knowledge-files">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>
+            <span>Add PDF, TXT, or MD files</span>
+        </label>
+        <input class="sr-only" id="knowledge-files" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown" multiple>
+        <p class="upload-help">Up to 5 MB per file and 12 MB per upload · 20 files per browser session · Files stay on this server</p>
+        <p class="upload-status" id="upload-status" role="status" aria-live="polite"></p>
+        <div class="source-list" id="source-list" aria-label="Uploaded documents"></div>
+    </dialog>
+
+    <script>
+        const form = document.getElementById("chat-form");
+        const input = document.getElementById("user-input");
+        const conversation = document.getElementById("conversation");
+        const messageList = document.getElementById("message-list");
+        const welcome = document.getElementById("welcome");
+        const sendButton = document.getElementById("send-button");
+        const webSearchToggle = document.getElementById("web-search-toggle");
+        const imageSearchToggle = document.getElementById("image-search-toggle");
+        const knowledgeDialog = document.getElementById("knowledge-dialog");
+        const knowledgeFiles = document.getElementById("knowledge-files");
+        const sourceList = document.getElementById("source-list");
+        const uploadStatus = document.getElementById("upload-status");
+        const knowledgeCount = document.getElementById("knowledge-count");
+        const messages = [];
+        let isSending = false;
+
+        function scrollToLatest() {
+            conversation.scrollTop = conversation.scrollHeight;
+        }
+
+        function addMessage(text, sender, sources = [], images = []) {
+            const row = document.createElement("article");
+            row.className = `message-row ${sender}`;
+
+            if (sender.split(" ").includes("assistant")) {
+                const avatar = document.createElement("span");
+                avatar.className = "message-avatar";
+                avatar.setAttribute("aria-hidden", "true");
+                avatar.textContent = "✳";
+                row.appendChild(avatar);
+            }
+
+            const content = document.createElement("div");
+            content.className = "message-content";
+            const bubble = document.createElement("div");
+            bubble.className = "message-bubble";
+            bubble.textContent = text;
+            content.appendChild(bubble);
+
+            if (sources.length) {
+                const sourceLinks = document.createElement("div");
+                sourceLinks.className = "message-sources";
+                const heading = document.createElement("span");
+                heading.className = "sources-label";
+                heading.textContent = "Sources";
+                sourceLinks.appendChild(heading);
+
+                sources.forEach((source) => {
+                    const link = source.url ? document.createElement("a") : document.createElement("span");
+                    link.className = "source-chip";
+                    link.textContent = `[${source.number}] ${source.title}`;
+                    if (source.url) {
+                        link.href = source.url;
+                        link.target = "_blank";
+                        link.rel = "noopener noreferrer";
+                    }
+                    sourceLinks.appendChild(link);
+                });
+                content.appendChild(sourceLinks);
+            }
+
+            if (images.length) {
+                const imageGrid = document.createElement("div");
+                imageGrid.className = "image-results";
+                imageGrid.setAttribute("aria-label", "Related public image results");
+
+                images.forEach((image) => {
+                    const card = document.createElement("figure");
+                    card.className = "image-card";
+                    const link = document.createElement("a");
+                    link.href = image.source_url;
+                    link.target = "_blank";
+                    link.rel = "noopener noreferrer";
+                    link.title = `View image source: ${image.source}`;
+
+                    const preview = document.createElement("img");
+                    preview.src = image.thumbnail_url || image.image_url;
+                    preview.alt = image.title;
+                    preview.loading = "lazy";
+                    preview.referrerPolicy = "no-referrer";
+                    preview.addEventListener("error", () => {
+                        if (preview.src !== image.image_url) {
+                            preview.src = image.image_url;
+                        } else {
+                            card.classList.add("image-unavailable");
+                        }
+                    });
+
+                    const caption = document.createElement("figcaption");
+                    caption.textContent = image.title;
+                    const sourceName = document.createElement("small");
+                    sourceName.textContent = image.source;
+                    link.append(preview, caption, sourceName);
+                    card.appendChild(link);
+                    imageGrid.appendChild(card);
+                });
+                content.appendChild(imageGrid);
+            }
+
+            row.appendChild(content);
+            messageList.appendChild(row);
+            scrollToLatest();
+            return row;
+        }
+
+        function setBusy(busy) {
+            isSending = busy;
+            sendButton.disabled = busy;
+            sendButton.classList.toggle("is-busy", busy);
+            input.disabled = busy;
+        }
+
+        function resizeInput() {
+            input.style.height = "auto";
+            input.style.height = `${Math.min(input.scrollHeight, 180)}px`;
+        }
+
+        async function sendMessage(rawText) {
+            const userMessage = rawText.trim();
+            if (!userMessage || isSending) return;
+
+            welcome.hidden = true;
+            addMessage(userMessage, "user");
+            messages.push({ role: "user", content: userMessage });
+            input.value = "";
+            resizeInput();
+            setBusy(true);
+
+            const typing = document.createElement("article");
+            typing.className = "message-row assistant typing-row";
+            typing.innerHTML = '<span class="message-avatar" aria-hidden="true">✳</span><div class="typing-bubble" role="status" aria-label="Dishanth AI is thinking"><span></span><span></span><span></span></div>';
+            messageList.appendChild(typing);
+            scrollToLatest();
+
+            try {
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        messages: messages.slice(-24),
+                        web_search: webSearchToggle.checked,
+                        image_search: imageSearchToggle.checked
+                    })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+
+                messages.push({ role: "assistant", content: data.reply });
+                typing.remove();
+                addMessage(data.reply, "assistant", data.sources || [], data.images || []);
+                (data.warnings || []).forEach((warning) => addMessage(warning, "assistant error-message"));
+            } catch (error) {
+                typing.remove();
+                addMessage(error.message || "I couldn't connect just now. Please try again.", "assistant error-message");
+            } finally {
+                setBusy(false);
+                input.focus();
+                scrollToLatest();
+            }
+        }
+
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            sendMessage(input.value);
+        });
+
+        input.addEventListener("input", resizeInput);
+        input.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                form.requestSubmit();
+            }
+        });
+
+        document.querySelectorAll(".prompt-card").forEach((card) => {
+            card.addEventListener("click", () => sendMessage(card.dataset.prompt));
+        });
+
+        function renderSources(sources) {
+            knowledgeCount.textContent = sources.length;
+            sourceList.replaceChildren();
+            if (!sources.length) {
+                const empty = document.createElement("p");
+                empty.className = "empty-sources";
+                empty.textContent = "No documents yet. Add a PDF or text file to give answers more context.";
+                sourceList.appendChild(empty);
+                return;
+            }
+
+            sources.forEach((source) => {
+                const item = document.createElement("div");
+                item.className = "source-item";
+                const details = document.createElement("div");
+                details.className = "source-details";
+                const icon = document.createElement("span");
+                icon.className = "source-file-icon";
+                icon.textContent = source.title.toLowerCase().endsWith(".pdf") ? "PDF" : "TXT";
+                const title = document.createElement("span");
+                title.className = "source-title";
+                title.textContent = source.title;
+                title.title = source.title;
+                details.append(icon, title);
+
+                const remove = document.createElement("button");
+                remove.className = "remove-source";
+                remove.type = "button";
+                remove.textContent = "Remove";
+                remove.setAttribute("aria-label", `Remove ${source.title}`);
+                remove.addEventListener("click", () => deleteSource(source.id));
+                item.append(details, remove);
+                sourceList.appendChild(item);
+            });
+        }
+
+        async function refreshSources() {
+            const response = await fetch("/sources");
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Could not load your documents.");
+            renderSources(data.sources);
+        }
+
+        async function deleteSource(sourceId) {
+            uploadStatus.textContent = "Removing document...";
+            try {
+                const response = await fetch(`/sources/${sourceId}`, { method: "DELETE" });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || "Could not remove that document.");
+                renderSources(data.sources);
+                uploadStatus.textContent = "Document removed.";
+            } catch (error) {
+                uploadStatus.textContent = error.message;
+            }
+        }
+
+        knowledgeFiles.addEventListener("change", async () => {
+            if (!knowledgeFiles.files.length) return;
+            const upload = new FormData();
+            Array.from(knowledgeFiles.files).forEach((file) => upload.append("files", file));
+            uploadStatus.textContent = "Reading and indexing your files...";
+            try {
+                const response = await fetch("/upload", { method: "POST", body: upload });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || "Could not add those files.");
+                renderSources(data.sources);
+                uploadStatus.textContent = `Added ${data.added.length} ${data.added.length === 1 ? "document" : "documents"}.`;
+            } catch (error) {
+                uploadStatus.textContent = error.message;
+            } finally {
+                knowledgeFiles.value = "";
+            }
+        });
+
+        document.getElementById("open-knowledge").addEventListener("click", async () => {
+            knowledgeDialog.showModal();
+            uploadStatus.textContent = "";
+            try {
+                await refreshSources();
+            } catch (error) {
+                uploadStatus.textContent = error.message;
+            }
+        });
+        document.getElementById("close-knowledge").addEventListener("click", () => knowledgeDialog.close());
+
+        function startNewChat() {
+            if (isSending) return;
+            messages.length = 0;
+            messageList.replaceChildren();
+            welcome.hidden = false;
+            conversation.scrollTop = 0;
+            input.value = "";
+            resizeInput();
+            input.focus();
+        }
+
+        document.getElementById("new-chat").addEventListener("click", startNewChat);
+        document.getElementById("clear-chat").addEventListener("click", startNewChat);
+        knowledgeDialog.addEventListener("click", (event) => {
+            if (event.target === knowledgeDialog) knowledgeDialog.close();
+        });
+        document.addEventListener("keydown", (event) => {
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+                event.preventDefault();
+                startNewChat();
+            }
+        });
+    </script>
+</body>
+</html>
